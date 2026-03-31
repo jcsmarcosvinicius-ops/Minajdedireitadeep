@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>REALITY ORIGINS: O Jogo dos Estados</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            background: linear-gradient(145deg, #1a2a3a 0%, #0e1a24 100%);
+            font-family: 'Segoe UI', 'Poppins', 'Gill Sans', 'Trebuchet MS', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        /* container principal estilo TV */
+        .game-container {
+            max-width: 800px;
+            width: 100%;
+            background: #fef7e0;
+            background-image: radial-gradient(circle at 10% 20%, rgba(255,245,200,0.6) 2%, #fff3d1 80%);
+            border-radius: 60px 60px 50px 50px;
+            box-shadow: 0 25px 40px rgba(0,0,0,0.5), inset 0 1px 2px rgba(255,255,200,0.8);
+            padding: 20px 25px 35px;
+            transition: all 0.2s;
+            border: 2px solid #ffcd94;
+        }
+
+        /* cabeçalho com pontuação e título */
+        .tv-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            background: #2c2118;
+            padding: 12px 20px;
+            border-radius: 100px;
+            margin-bottom: 25px;
+            color: #ffefc0;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.6), 0 5px 8px rgba(0,0,0,0.2);
+        }
+
+        .title {
+            font-weight: bold;
+            font-size: 1.5rem;
+            letter-spacing: 2px;
+            background: linear-gradient(135deg, #FFD966, #FFB347);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: none;
+        }
+
+        .score-box {
+            background: #000000aa;
+            backdrop-filter: blur(4px);
+            padding: 5px 15px;
+            border-radius: 40px;
+            font-weight: bold;
+            font-size: 1.6rem;
+            font-family: monospace;
+            color: #f7e05e;
+        }
+
+        /* status do game */
+        .status-area {
+            background: #e9dbc4;
+            border-radius: 48px;
+            padding: 12px 18px;
+            margin-bottom: 25px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.1rem;
+            border: 1px solid #c2a575;
+            box-shadow: inset 0 0 0 2px #fff6e5, 0 5px 10px rgba(0,0,0,0.1);
+        }
+
+        .participant-card {
+            background: white;
+            border-radius: 60px;
+            margin-bottom: 18px;
+            padding: 12px 20px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            box-shadow: 0 6px 0 #b97f3a;
+            transition: 0.1s linear;
+            border: 1px solid #f7cf99;
+        }
+
+        .participant-name {
+            font-size: 1.25rem;
+            font-weight: 800;
+            background: #fff0d4;
+            padding: 6px 16px;
+            border-radius: 50px;
+            min-width: 150px;
+            color: #4b2f14;
+            letter-spacing: -0.2px;
+            display: inline-block;
+            box-shadow: inset 0 1px 2px #ffe2b5, 0 1px 0 white;
+        }
+
+        .options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            flex: 2;
+            justify-content: flex-end;
+        }
+
+        .estado-btn {
+            background: #2f4f4f;
+            border: none;
+            padding: 8px 18px;
+            border-radius: 40px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            color: white;
+            cursor: pointer;
+            transition: 0.08s linear;
+            box-shadow: 0 3px 0 #1d2f2f;
+            font-family: inherit;
+        }
+
+        .estado-btn:hover {
+            background: #3f6b6b;
+            transform: translateY(-1px);
+        }
+
+        .estado-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #1d2f2f;
+        }
+
+        .estado-btn.disabled-btn, .estado-btn:disabled {
+            opacity: 0.5;
+            transform: none;
+            cursor: not-allowed;
+            background: #5f7e7e;
+            box-shadow: 0 3px 0 #1d2f2f;
+        }
+
+        .feedback {
+            font-size: 0.85rem;
+            font-weight: bold;
+            background: #ece3d5;
+            border-radius: 30px;
+            padding: 5px 12px;
+            min-width: 110px;
+            text-align: center;
+            color: #5a3e1f;
+        }
+
+        .feedback.correct {
+            background: #c8e6b5;
+            color: #1f4f1a;
+            border-left: 6px solid #2e7d32;
+        }
+
+        .feedback.wrong {
+            background: #ffe0cc;
+            color: #b13e3e;
+            border-left: 6px solid #d32f2f;
+        }
+
+        .reset-area {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .reset-btn {
+            background: #d68b3c;
+            border: none;
+            font-size: 1.2rem;
+            font-weight: bold;
+            padding: 10px 28px;
+            border-radius: 50px;
+            color: white;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #8b4b1c;
+            transition: 0.07s linear;
+            width: 80%;
+            max-width: 280px;
+            font-family: monospace;
+        }
+
+        .reset-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #8b4b1c;
+        }
+
+        .winner-message {
+            background: gold;
+            color: #2c2b1f;
+            padding: 12px;
+            border-radius: 40px;
+            font-weight: bold;
+            text-align: center;
+            margin: 15px 0 0;
+            font-size: 1.1rem;
+            border: 2px solid #f5a623;
+        }
+
+        .code-display {
+            font-family: monospace;
+            background: #1e2a2a;
+            padding: 8px;
+            border-radius: 30px;
+            margin-top: 12px;
+            font-size: 1.2rem;
+            letter-spacing: 2px;
+            color: #ffd966;
+            text-align: center;
+        }
+
+        footer {
+            font-size: 0.7rem;
+            text-align: center;
+            margin-top: 20px;
+            color: #ad8e62;
+        }
+        @media (max-width: 680px) {
+            .participant-card {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .options {
+                justify-content: center;
+            }
+            .feedback {
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="game-container" id="gameRoot">
+    <div class="tv-header">
+        <span class="title">📺 REALITY ORIGINS</span>
+        <div class="score-box">🎯 PONTOS: <span id="scoreValue">0</span> / 10</div>
+    </div>
+    <div class="status-area" id="statusMessage">
+        ⭐ Descubra o estado de cada participante! Acumule 10 pontos primeiro e resgate o código secreto.
+    </div>
+    <div id="questionsContainer"></div>
+    <div class="reset-area">
+        <button class="reset-btn" id="resetGameBtn">🔁 REINICIAR JOGO</button>
+    </div>
+    <div id="finalArea" style="margin-top: 8px;"></div>
+    <footer>🎬 Baseado em participantes reais de BBB, A Fazenda, MasterChef e mais.</footer>
+</div>
+
+<script>
+    // ---------- BASE DE DADOS DOS PARTICIPANTES (reality shows brasileiros) ----------
+    // Cada objeto: nome, estadoCorreto (sigla ou nome completo, mas usaremos strings normalizadas)
+    const participantesData = [
+        { nome: "✨ Juliette Freire", estado: "Paraíba", dica: "PB" },
+        { nome: "🍳 Paolla Oliveira (participou como jurada? não, mas atriz convidada? vamos usar Paolla - Mas colocar participante real: Gil do Vigor)", estado: "Pernambuco", dica: "PE" },
+        { nome: "📚 Gil do Vigor", estado: "Pernambuco", dica: "PE" },
+        { nome: "👑 Arthur Aguiar", estado: "Rio de Janeiro", dica: "RJ" },
+        { nome: "🎤 Pocah (MC Pocahontas)", estado: "Rio de Janeiro", dica: "RJ" },
+        { nome: "🏆 Karol Conká", estado: "Paraná", dica: "PR" },
+        { nome: "🎸 Manu Gavassi", estado: "São Paulo", dica: "SP" },
+        { nome: "🔥 Lucas Penteado", estado: "São Paulo", dica: "SP" },
+        { nome: "🌽 Jojo Todynho", estado: "Rio de Janeiro", dica: "RJ" },
+        { nome: "👩‍🍳 Ana Paula Padrão (MasterChef)", estado: "São Paulo", dica: "SP" },
+        { nome: "💃 Thaynara OG (A Fazenda / influenciadora)", estado: "Maranhão", dica: "MA" }
+    ];
+    // Selecionamos exatamente 10 participantes dos realities (pegamos indices 0 a 9, para ter variedade)
+    // Vamos pegar os 10 primeiros mas garantindo diversidade de estados: vou usar uma seleção fixa e equilibrada.
+    // Porém pode repetir estados ok. Para ser justo com 10 perguntas, uso lista personalizada com 10 famosos reais.
+    const listaFinal = [
+        { nome: "🌟 Juliette Freire (BBB21)", estado: "Paraíba" },
+        { nome: "📈 Gil do Vigor (BBB21)", estado: "Pernambuco" },
+        { nome: "🎭 Arthur Aguiar (BBB22)", estado: "Rio de Janeiro" },
+        { nome: "🎤 Pocah (BBB21)", estado: "Rio de Janeiro" },
+        { nome: "🔥 Karol Conká (BBB21)", estado: "Paraná" },
+        { nome: "🎸 Manu Gavassi (BBB20)", estado: "São Paulo" },
+        { nome: "💪 Lucas Penteado (BBB21)", estado: "São Paulo" },
+        { nome: "👑 Jojo Todynho (A Fazenda 12)", estado: "Rio de Janeiro" },
+        { nome: "🍳 Ana Paula Padrão (MasterChef)", estado: "São Paulo" },
+        { nome: "🦁 Thaynara OG (A Fazenda 13)", estado: "Maranhão" }
+    ];
+    
+    // Lista de estados possíveis para os botões (com base nos estados presentes)
+    const allEstados = ["Paraíba", "Pernambuco", "Rio de Janeiro", "Paraná", "São Paulo", "Maranhão"];
+    
+    // Estado do jogo:
+    let currentScores = 0;          // pontuação do jogador atual
+    let gameFinished = false;        // se alguém já atingiu 10 ou se resetou
+    let answeredStatus = new Array(10).fill(false);  // se aquela pergunta já foi respondida corretamente
+    let userAnswers = new Array(10).fill(null);      // armazena estado selecionado (para feedback)
+    let correctAnswers = new Array(10).fill(false);  // se acertou aquela pergunta
+    
+    // Referências DOM
+    const questionsContainer = document.getElementById("questionsContainer");
+    const scoreSpan = document.getElementById("scoreValue");
+    const statusDiv = document.getElementById("statusMessage");
+    const finalArea = document.getElementById("finalArea");
+    const resetBtn = document.getElementById("resetGameBtn");
+    
+    // função para atualizar a pontuação na tela e verificar vitória
+    function updateScoreUI() {
+        scoreSpan.innerText = currentScores;
+        // Se o jogador fez 10 pontos e o jogo ainda não acabou
+        if (currentScores === 10 && !gameFinished) {
+            gameFinished = true;
+            // Exibir mensagem de vitória com o código secreto
+            const codigoSecreto = "abacaxi não faz xixi na cama";
+            statusDiv.innerHTML = "🏆🏆🏆 PARABÉNS! VOCÊ É UM MESTRE DOS REALITYS! 🏆🏆🏆";
+            finalArea.innerHTML = `
+                <div class="winner-message">
+                    🎉 VOCÊ ACERTOU TODOS OS 10 PARTICIPANTES! 🎉<br>
+                    Seu código resgate: <strong style="background:#000; padding:4px 12px; border-radius:50px;">${codigoSecreto}</strong>
+                </div>
+                <div class="code-display">
+                    📜 COPIE: "abacaxi não faz xixi na cama"
+                </div>
+                <div style="font-size:0.85rem; margin-top:8px; text-align:center;">✨ Use o código para desbloquear o prêmio simbólico ✨</div>
+            `;
+            // Desabilitar todos os botões restantes
+            disableAllRemainingButtons();
+        } 
+        else if (currentScores < 10 && gameFinished === false) {
+            // nada especial, mas se resetar não tem vitória
+        }
+        
+        // Se o jogo acabou por qualquer outro motivo (reset limpa), tratado no reset.
+    }
+    
+    // desabilitar todos os botões de estado de todas as perguntas não respondidas
+    function disableAllRemainingButtons() {
+        for (let i = 0; i < listaFinal.length; i++) {
+            if (!correctAnswers[i]) {
+                // para cada pergunta, desabilitar todos os botões
+                const cardDiv = document.getElementById(`card-${i}`);
+                if (cardDiv) {
+                    const btns = cardDiv.querySelectorAll('.estado-btn');
+                    btns.forEach(btn => {
+                        btn.disabled = true;
+                        btn.classList.add('disabled-btn');
+                    });
+                }
+            }
+        }
+    }
+    
+    // Função que processa a resposta do participante index
+    function responderQuestao(index, estadoSelecionado) {
+        if (gameFinished) {
+            statusDiv.innerHTML = "⚠️ O jogo já foi finalizado! Clique em REINICIAR para jogar novamente. ⚠️";
+            return;
+        }
+        if (correctAnswers[index]) {
+            // já acertou essa questão, não pode mudar
+            statusDiv.innerHTML = "⏳ Você já acertou essa questão! Siga para as outras.";
+            return;
+        }
+        
+        const participante = listaFinal[index];
+        const estadoCorreto = participante.estado;
+        const isCorrect = (estadoSelecionado === estadoCorreto);
+        
+        if (isCorrect) {
+            // se acertou e ainda não tinha pontuado essa
+            if (!correctAnswers[index]) {
+                correctAnswers[index] = true;
+                currentScores++;
+                updateScoreUI();
+                // atualizar feedback visual
+                const feedbackSpan = document.getElementById(`fb-${index}`);
+                if (feedbackSpan) {
+                    feedbackSpan.innerHTML = "✅ CORRETO! +1 ponto";
+                    feedbackSpan.className = "feedback correct";
+                }
+                // desabilitar todos os botões dessa questão
+                const cardDiv = document.getElementById(`card-${index}`);
+                const btns = cardDiv.querySelectorAll('.estado-btn');
+                btns.forEach(btn => {
+                    btn.disabled = true;
+                    btn.classList.add('disabled-btn');
+                });
+                statusDiv.innerHTML = `🎉 ACERTOU! ${participante.nome} é do(a) ${estadoCorreto}. +1 ponto (${currentScores}/10)`;
+            }
+        } else {
+            // resposta errada: não soma pontos, mas mostra erro e bloqueia aquela tentativa (pode tentar novamente até acertar)
+            // porém vamos permitir novas tentativas apenas se ainda não acertou, mas mostra mensagem de erro temporária sem bloquear permanentemente
+            // mas o jogo não tira ponto. Para dar dinamismo, não bloqueia botões, apenas feedback.
+            const feedbackSpan = document.getElementById(`fb-${index}`);
+            if (feedbackSpan) {
+                feedbackSpan.innerHTML = `❌ ERRADO! ${participante.nome} NÃO é do ${estadoSelecionado}. Tente outra opção.`;
+                feedbackSpan.className = "feedback wrong";
+                setTimeout(() => {
+                    if (!correctAnswers[index] && !gameFinished) {
+                        feedbackSpan.innerHTML = "🤔 Escolha um estado...";
+                        feedbackSpan.className = "feedback";
+                    } else if (correctAnswers[index]) {
+                        // se entretanto acertou, manter correto
+                    } else {
+                        // mantém o texto padrão se nada
+                    }
+                }, 1500);
+            }
+            statusDiv.innerHTML = `❌ Ops! ${estadoSelecionado} está errado para ${participante.nome}. Tente novamente!`;
+        }
+        // se após atualizar pontuação o jogo acabou, os botões restantes já foram desabilitados dentro do updateScoreUI caso 10 pontos
+    }
+    
+    // Renderizar todas as perguntas na tela
+    function renderGame() {
+        questionsContainer.innerHTML = "";
+        for (let i = 0; i < listaFinal.length; i++) {
+            const p = listaFinal[i];
+            const jaAcertou = correctAnswers[i];
+            // const respostaSelecionada = userAnswers[i]; // não precisamos guardar para além do feedback visual
+            
+            const card = document.createElement('div');
+            card.className = "participant-card";
+            card.id = `card-${i}`;
+            
+            const nameSpan = document.createElement('div');
+            nameSpan.className = "participant-name";
+            nameSpan.innerText = p.nome;
+            
+            const optionsDiv = document.createElement('div');
+            optionsDiv.className = "options";
+            
+            // criar botões para cada estado possível (apenas os estados do nosso conjunto)
+            allEstados.forEach(estado => {
+                const btn = document.createElement('button');
+                btn.innerText = estado;
+                btn.classList.add('estado-btn');
+                if (jaAcertou || gameFinished) {
+                    btn.disabled = true;
+                    btn.classList.add('disabled-btn');
+                } else {
+                    btn.disabled = false;
+                }
+                btn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    if (!jaAcertou && !gameFinished) {
+                        responderQuestao(i, estado);
+                    }
+                });
+                optionsDiv.appendChild(btn);
+            });
+            
+            const feedbackSpan = document.createElement('div');
+            feedbackSpan.id = `fb-${i}`;
+            feedbackSpan.className = "feedback";
+            if (jaAcertou) {
+                feedbackSpan.innerHTML = "✅ CORRETO! +1 ponto";
+                feedbackSpan.classList.add("correct");
+            } else {
+                feedbackSpan.innerHTML = "🤔 Escolha um estado...";
+            }
+            
+            card.appendChild(nameSpan);
+            card.appendChild(optionsDiv);
+            card.appendChild(feedbackSpan);
+            questionsContainer.appendChild(card);
+        }
+    }
+    
+    // Reset completo do jogo
+    function resetGame() {
+        // resetar todas as variáveis de estado
+        currentScores = 0;
+        gameFinished = false;
+        answeredStatus.fill(false);
+        userAnswers.fill(null);
+        correctAnswers.fill(false);
+        
+        // limpar área de vitória
+        finalArea.innerHTML = "";
+        // atualizar score UI
+        scoreSpan.innerText = "0";
+        statusDiv.innerHTML = "⭐ Jogo reiniciado! Adivinhe os estados dos 10 participantes. Primeiro a fazer 10 pontos recebe o código mágico.";
+        // re-renderizar o jogo com os estados limpos
+        renderGame();
+        // garantir que todos os botões estão habilitados corretamente
+        for (let i = 0; i < listaFinal.length; i++) {
+            const cardDiv = document.getElementById(`card-${i}`);
+            if (cardDiv) {
+                const btns = cardDiv.querySelectorAll('.estado-btn');
+                btns.forEach(btn => {
+                    btn.disabled = false;
+                    btn.classList.remove('disabled-btn');
+                });
+                const fbSpan = document.getElementById(`fb-${i}`);
+                if (fbSpan) {
+                    fbSpan.innerHTML = "🤔 Escolha um estado...";
+                    fbSpan.className = "feedback";
+                }
+            }
+        }
+        // se por acaso alguma questão ficou com estado de correto resetado, ok.
+        // atualizar também contador de score na interface
+        updateScoreUI(); // força exibir 0 e se caso vitória anterior limpa
+        // garantir que gameFinished = false
+        gameFinished = false;
+        // caso algum bug, forçar re-render de texto dos cards (já fizemos renderGame)
+    }
+    
+    // Inicialização e evento de reset
+    function init() {
+        renderGame();
+        resetBtn.addEventListener('click', () => {
+            resetGame();
+        });
+        // Se ao carregar já estiver com pontuação zero, tudo certo.
+    }
+    
+    // Extra: Garantir que quando atingir 10 pontos, nenhuma outra resposta seja computada.
+    // Já tratado no updateScoreUI que desabilita todos os botões restantes e gameFinished = true.
+    // E nas funções responderQuestao verifica gameFinished.
+    
+    init();
+</script>
+</body>
+</html>
